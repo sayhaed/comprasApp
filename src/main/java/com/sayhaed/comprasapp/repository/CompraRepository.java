@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
-public interface CompraRepository extends JpaRepository<Compra, Integer> { ;
+public interface CompraRepository extends JpaRepository<Compra, Integer> {
     List<Compra> findAllByFechaBetween(LocalDateTime start, LocalDateTime end);
     List<Compra> findAllByDescripcionContainingIgnoreCase(String descripcion);
     List<Compra> findAllByFechaBetweenAndDescripcionContainingIgnoreCase(LocalDateTime start, LocalDateTime end, String descripcion);

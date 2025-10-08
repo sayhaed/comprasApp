@@ -24,14 +24,17 @@ import java.util.Optional;
 @Service
 public class CompraProductoServiceImpl implements CompraProductoService{
 
-    @Autowired
-    private CompraProductoRepository compraProductoRepository;
+    private final CompraProductoRepository compraProductoRepository;
+    private final CompraRepository compraRepository;
+    private final ProductoRepository productoRepository;
 
-    @Autowired
-    private CompraRepository compraRepository;
-
-    @Autowired
-    private ProductoRepository productoRepository;
+    public CompraProductoServiceImpl(CompraProductoRepository compraProductoRepository,
+                                     CompraRepository compraRepository,
+                                     ProductoRepository productoRepository) {
+        this.compraProductoRepository = compraProductoRepository;
+        this.compraRepository = compraRepository;
+        this.productoRepository = productoRepository;
+    }
 
     @Override
     public CompraProducto registerCompraProducto(CompraProductoDTO dto) {
@@ -93,17 +96,21 @@ public class CompraProductoServiceImpl implements CompraProductoService{
     }
 
     @Override
-    public CompraProducto updateCompraProducto(int id, CompraProductoDTO compraProductoDTO) {
-        Compra compra = compraRepository.findById(compraProductoDTO.getCompraId())
-                .orElseThrow(() -> new CompraNoEncontrada("Compra con id " + compraProductoDTO.getCompraId() + " no encontrada"));
+    public CompraProducto updateCompraProducto(int id, CompraProductoDTO dto) {
+        CompraProducto existente = compraProductoRepository.findById(id)
+                .orElseThrow(() -> new CompraNoEncontrada("CompraProducto con id " + id + " no encontrado"));
 
-        Producto producto = productoRepository.findById(compraProductoDTO.getProductoId())
-                .orElseThrow(() -> new ProductoIdNoEncontrado("Producto con id " + compraProductoDTO.getProductoId() + " no encontrado"));
+        Compra compra = compraRepository.findById(dto.getCompraId())
+                .orElseThrow(() -> new CompraNoEncontrada("Compra con id " + dto.getCompraId() + " no encontrada"));
 
-        CompraProducto compraProducto = new CompraProducto(id,compra,producto,compraProductoDTO.getCantidad());
+        Producto producto = productoRepository.findById(dto.getProductoId())
+                .orElseThrow(() -> new ProductoIdNoEncontrado("Producto con id " + dto.getProductoId() + " no encontrado"));
 
-        return compraProductoRepository.save(compraProducto);
+        existente.setCompra(compra);
+        existente.setProducto(producto);
+        existente.setCantidad(dto.getCantidad());
 
+        return compraProductoRepository.save(existente);
     }
 
 }
